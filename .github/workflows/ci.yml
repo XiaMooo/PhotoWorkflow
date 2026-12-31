@@ -18,7 +18,7 @@ jobs:
       - name: Install Arch build dependencies
         run: |
           pacman -Syu --noconfirm --needed git gcc pkgconf libraw lcms2 libtiff json-c openssl zlib opencv onnxruntime-cpu nlohmann-json python-pillow
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: Compile both native CLIs
@@ -29,7 +29,7 @@ jobs:
         run: |
           tar -C .native/stage -czf PhotoWorkflow-arch-x86_64.tar.gz rawclassic/rawclassic rawclassic/study photomasks/photomasks photomasks/manifest.json
           sha256sum PhotoWorkflow-arch-x86_64.tar.gz > SHA256SUMS
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: PhotoWorkflow-arch-x86_64
           path: |
@@ -40,11 +40,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           submodules: true
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '24'
       - name: Check submodule pin and desktop integration
@@ -56,4 +56,7 @@ jobs:
           node_modules/.bin/vitest run src/shared/params.test.ts src/state/session-external-edits.test.ts --maxWorkers=2
           node scripts/build-agent.mjs "$RUNNER_TEMP/app"
           ln -s "$(command -v node)" "$RUNNER_TEMP/app/agents/node"
-          python3 agent/local-smoke.py "$RUNNER_TEMP/app"
+      - name: Test MCP socket with a simulated Tauri access flag
+        env:
+          SPEKTRALAB_AGENT_APP: ${{ github.workspace }}/native/test-agent-status.py
+        run: timeout 45s python3 SpektraLab/desktop/agent/local-smoke.py "$RUNNER_TEMP/app"
