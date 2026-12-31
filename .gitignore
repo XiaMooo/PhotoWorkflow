@@ -38,6 +38,9 @@ __pycache__/
 *.pyc
 *.so
 *.onnx
+*.onnx_data
+*.onnx.data
+*.ort
 *.u16
 *.P1X
 *.ARW

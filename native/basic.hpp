@@ -44,8 +44,8 @@ void pack(fs::path d, Args folders, J info) {
   saveJson(d / "masks.json", info);
   cout << info["coverage"] << endl;
 }
-void basic(Mat im, fs::path d, J info, Args parts, Size sz, double feather,
-           string backend) {
+int basic(Mat im, fs::path d, J info, Args parts, Size sz, double feather,
+          string backend) {
   check(feather >= 0 && feather <= 64 &&
             (backend == "ort" || backend == "opencv"),
         "Invalid backend or feather");
@@ -79,12 +79,28 @@ void basic(Mat im, fs::path d, J info, Args parts, Size sz, double feather,
           k);
     return v;
   };
-  for (auto k : parts)
-    check(classes.contains(k) || k == "subject" || k == "background",
-          "Unknown part " + k);
+  Args ready;
+  map<string, string> failed;
+  for (const auto &k : parts) {
+    bool people = classes.contains(k);
+    check(people || k == "subject" || k == "background", "Unknown part " + k);
+    auto reason = unavailable(people ? "mask:people" : "mask:subject");
+    if (reason.empty())
+      ready.push_back(k);
+    else
+      failed[k] = reason;
+  }
+  if (!failed.empty()) {
+    for (auto &[part, reason] : failed)
+      cerr << "mask " << part << ": " << reason << endl;
+    cerr << modelHelp << endl;
+    if (ready.empty())
+      return 1;
+    info["unavailable"] = failed;
+  }
   fresh(d);
   F skin, subject;
-  for (auto k : parts) {
+  for (auto k : ready) {
     if (info["coverage"].contains(k))
       continue;
     bool sub = !classes.contains(k);
@@ -123,4 +139,5 @@ void basic(Mat im, fs::path d, J info, Args parts, Size sz, double feather,
   }
   saveJson(d / "masks.json", info);
   cout << info << endl;
+  return failed.empty() ? 0 : 2;
 }

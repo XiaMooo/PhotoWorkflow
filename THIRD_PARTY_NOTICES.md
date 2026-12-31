@@ -14,7 +14,7 @@
 
 ## PhotoMasks
 
-[模型清单](PhotoMasks/manifest.json) 仅列出 Capture One Windows 16.7.3.3328 随附文件的摘要及接口信息。仓库不分发这些权重，亦未将其重新许可为 MIT。[来源与数值比对](PhotoMasks/MODELS.md) 列出了 MediaPipe、EfficientSAM、U²-Net、RetinaFace 等线索和实测范围。上游项目的代码许可不单独证明某个转换或微调版本可再分发。
+[模型清单](PhotoMasks/manifest.json) 仅列出 Capture One Windows 16.7.3.3328 随附文件的摘要及接口信息。仓库和 CI 包不分发这些权重，使用者按功能自行提供有权使用的文件。项目未将这些权重重新许可为 MIT。[来源与数值比对](PhotoMasks/MODELS.md) 列出了 MediaPipe、EfficientSAM、U²-Net、RetinaFace 等线索和实测范围。上游项目的代码许可不单独证明某个转换或微调版本可再分发。
 
 ## 外部运行依赖
 

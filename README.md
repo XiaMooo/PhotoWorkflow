@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/XiaMooo/PhotoWorkflow/actions/workflows/ci.yml/badge.svg)](https://github.com/XiaMooo/PhotoWorkflow/actions/workflows/ci.yml)
 
-> **模型提醒**　PhotoMasks 的 21 个 ONNX 文件来自 Windows 版 Capture One 16.7.3.3328 的 `AIModels` 目录，未随源码或构建包分发。部分组件有开源上游，具体权重的许可需单独核实。见[模型来源、配置和许可核对](PhotoMasks/MODELS.md)。
+> **ONNX 权重可选**　安装无需权重。只准备所需功能的文件即可，运行 `photomasks verify` 查看 `available`。部分成功返回 2，请检查报告中的 `unavailable`。　PhotoMasks 的 21 个 ONNX 文件来自 Windows 版 Capture One 16.7.3.3328 的 `AIModels` 目录，未随源码或构建包分发。部分组件有开源上游，具体权重的许可需单独核实。见[模型来源、配置和许可核对](PhotoMasks/MODELS.md)。
 
 ## 从 GitHub 安装
 

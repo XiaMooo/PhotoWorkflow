@@ -16,25 +16,107 @@ struct Tensor {
 };
 fs::path root =
     getenv("C1_MODELS") ? fs::path(getenv("C1_MODELS")) : homeDir / "AIModels";
-J manifest, report;
-fs::path weight(string key) {
-  for (auto &row : manifest)
-    if (fs::path(row.at("path").get<string>()).stem() == key) {
-      auto path = root / row.at("path").get<string>();
-      check(fs::is_regular_file(path),
-            "Missing model: " + path.string() +
-            "\nWeights are not bundled. The manifest references Capture One "
-            "16.7.3.3328 for Windows. Set C1_MODELS to an authorized AIModels "
-            "directory containing Common/ and DirectML/. See "
-            "https://github.com/XiaMooo/PhotoWorkflow/blob/main/PhotoMasks/MODELS.md");
-      check(sha(path) == row.at("sha256").get<string>(),
-            "Model checksum mismatch: " + path.string() +
-            "\nCheck the model version against PhotoMasks/manifest.json. "
-            "A matching architecture or filename is insufficient.");
-      report["models"][key] = row;
-      return path;
+J report;
+struct Weight {
+  J row;
+  fs::path path;
+  bool checked = false;
+  string error;
+
+  // One invocation handles one request. Hash only requested files, once.
+  const string &inspect() {
+    if (checked)
+      return error;
+    checked = true;
+    try {
+      if (!fs::exists(path))
+        error = "Missing model: " + path.string();
+      else if (!fs::is_regular_file(path))
+        error = "Expected model file: " + path.string();
+      else if (sha(path) != row.at("sha256").get<string>())
+        error = "Model checksum mismatch: " + path.string();
+    } catch (const exception &e) {
+      error = "Unable to verify " + path.string() + ": " + e.what();
     }
-  throw runtime_error("Unknown model " + key);
+    return error;
+  }
+};
+
+map<string, Weight> weights;
+void loadManifest() {
+  const auto rows = loadJson(homeDir / "manifest.json");
+  check(rows.is_array() && !rows.empty(), "Invalid model manifest");
+  for (const auto &row : rows) {
+    fs::path path = row.at("path").get<string>();
+    check(
+        weights
+            .emplace(path.stem().string(), Weight{row, root / path, false, {}})
+            .second,
+        "Duplicate model: " + path.string());
+  }
+}
+const string modelHelp =
+    "Weights are optional and not bundled. Set C1_MODELS to an authorized "
+    "model directory matching PhotoMasks/manifest.json (Capture One "
+    "16.7.3.3328 reference). Run photomasks verify to list supported features.";
+fs::path weight(const string &key) {
+  auto &w = weights.at(key);
+  const auto &error = w.inspect();
+  if (!error.empty())
+    throw runtime_error(error + "\n" + modelHelp);
+  report["models"][key] = w.row;
+  return w.path;
+}
+const map<string, Args> dependencies = {
+    {"mask:people", {"skinMasking"}},
+    {"mask:subject", {"subjectMasking"}},
+    {"face", {"faceDetection", "faceMesh"}},
+    {"face:parse", {"faceDetection", "faceMesh", "faceParsingFP16"}},
+    {"point", {"eSamEncoderPreUInt8", "eSamDecoder"}},
+    {"rank", {"similarity"}},
+    {"calibrate", {"MatchLookExp", "autoRotation"}}};
+string unavailable(const string &feature) {
+  string errors;
+  for (const auto &key : dependencies.at(feature)) {
+    const auto &error = weights.at(key).inspect();
+    if (!error.empty())
+      errors += (errors.empty() ? "" : "\n") + error;
+  }
+  return errors;
+}
+void requireFeature(const string &feature) {
+  auto error = unavailable(feature);
+  if (!error.empty())
+    throw runtime_error(feature + ": " + error + "\n" + modelHelp);
+}
+int verifyModels(bool strict) {
+  J missing = J::array(), invalid = J::object(), available = J::array();
+  size_t verified = 0;
+  for (auto &[key, w] : weights) {
+    const auto &error = w.inspect();
+    auto path = w.row.at("path").get<string>();
+    if (error.empty())
+      ++verified;
+    else if (error.starts_with("Missing model:"))
+      missing.push_back(path);
+    else
+      invalid[path] = error;
+  }
+  for (const auto &[name, keys] : dependencies)
+    if (unavailable(name).empty())
+      available.push_back(name);
+  cout << J{{"root", root},
+            {"verified", verified},
+            {"total", weights.size()},
+            {"missing", missing},
+            {"invalid", invalid},
+            {"available", available}}
+       << endl;
+  if (!invalid.empty() || (strict && !missing.empty())) {
+    cerr << "Model verification failed. " << modelHelp << endl;
+    return 1;
+  }
+  return 0;
 }
 J stats(const Tensor &t) {
   auto [lo, hi] = minmax_element(t.data.begin(), t.data.end());

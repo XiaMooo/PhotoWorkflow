@@ -1,6 +1,6 @@
 # PhotoMasks 独立模型与编辑器接口
 
-> **权重需另行准备。** 参考来源为 Windows 版 Capture One 16.7.3.3328 的 `AIModels` 目录。参阅[来源、许可和参数比对](MODELS.md)，确认使用权限后设置 `C1_MODELS`。
+> **仅推理需要自备对应权重。** 无需凑齐模型，运行 `photomasks verify` 查看可用功能。 参考来源为 Windows 版 Capture One 16.7.3.3328 的 `AIModels` 目录。参阅[来源、许可和参数比对](MODELS.md)，确认使用权限后设置 `C1_MODELS`。
 
 本项目管理照片分割、选片、匹配参考图和修复研究。蒙版由 $photo-masks 调用。其他模型的研究进度见 NEXT.md。
 

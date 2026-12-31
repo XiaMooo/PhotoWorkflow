@@ -11,11 +11,25 @@ export C1_MODELS="/path/to/Capture One/AIModels"
 photomasks verify
 ```
 
-目录下应有 `Common/` 和 `DirectML/`。也可使用工作区的 `PhotoMasks/AIModels/`。完整校验检查全部 21 个文件，每次推理只校验实际使用的文件。例如 `mask ... skin` 只需 `Common/PeopleMasking/skinMasking.onnx`。版本、量化或导出方式变化都可能改变哈希。不要通过替换哈希或重命名绕过兼容性检查。已有蒙版的打包和编辑器导入无需权重。
+只需准备所用功能的文件。下表路径相对于 `C1_MODELS`，单次调用也可用 `--root DIR` 指定目录。安装和已有蒙版的 `pack`、`import-lc`、`import-pc` 均可在零权重环境下使用。
+
+| 功能 | 最少需要的文件 |
+| --- | --- |
+| `mask:people`，即 `mask` 的 face、skin、body、hair、clothes、person | `Common/PeopleMasking/skinMasking.onnx` |
+| `mask:subject`，即 subject、background | `Common/SubjectMasking/subjectMasking.onnx` |
+| `face` 眼唇细分 | `Common/FaceDetection/faceDetection.onnx` 和 `Common/FaceMesh/faceMesh.onnx` |
+| `face --parse` | 在上述两个文件基础上加 `DirectML/faceParsingFP16.onnx` |
+| `point` | `Common/SamEncoder/eSamEncoderPreUInt8.onnx` 和 `Common/SamDecoder/eSamDecoder.onnx` |
+| `rank` | `Common/Similarity/similarity.onnx` |
+| `calibrate` | `Common/MatchLook/MatchLookExp.onnx` 和 `Common/Rotation/autoRotation.onnx` |
+
+`photomasks verify` 列出权重已就绪的功能（`available`）、缺失文件（`missing`）和异常文件（`invalid`）。仅缺文件时返回 0，有异常时返回 1。`verify --all` 要求 21 个参考文件全部通过，仅适合核对完整快照。
+
+推理只校验本次需要的文件。版本、量化或导出方式变化都可能改变 SHA-256，不能靠重命名互换。程序不会自动下载权重。请求的模型全部缺失或校验失败时返回 1。混合请求如 `photomasks mask input.jpg results skin subject` 只有人物模型时仍输出 skin，在 `masks.json` 的 `unavailable` 中说明 subject 缺失，返回 2。`face --parse` 缺少额外解析模型时也保留基础结果，并在 `report.json` 中记录原因。完整成功返回 0。
 
 ## 哪些可能来自开源项目
 
-下表列出的许可来自该版本安装目录 `Credits.txt` 的组件条目。行号针对本次核对的英文文件。Capture One 随附的 `Capture One Software License Agreement.rtf` 在 Third-party Software 段中指向第三方许可及致谢。ONNX 元数据中没有找到明确的逐文件许可声明。表中模型与组件的对应关系来自本项目的比对，不代表厂商逐文件确认。
+下表列出的许可来自该版本安装目录 `Credits.txt` 的组件条目。行号针对本次核对的英文文件。[Capture One 软件许可协议](https://mediagen.captureone.com/media/jsucndm1/capture-one_eula_eng_master-eula_desktop.pdf) 第 4.1 条限制软件再分发，第 17 条说明第三方组件另有适用条款，参见本机协议和致谢。ONNX 元数据中没有找到明确的逐文件许可声明。表中模型与组件的对应关系来自本项目的比对，不代表厂商逐文件确认。
 
 | 本地模型，含变体 | 文件数 | 组件线索与证据 |
 |---|---:|---|

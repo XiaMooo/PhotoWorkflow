@@ -15,7 +15,7 @@ const map<string, string> usage = {
     {"import-lc",
      "IMAGE MASK_DIR BACKUP.json PART... [--addr 127.0.0.1:7980] [--brush]"},
     {"import-pc", "IMAGE REVISION MASK_DIR PART..."},
-    {"verify", "[--root DIR]"}};
+    {"verify", "[--root DIR] [--all]"}};
 int main(int argc, char **argv) try {
   signal(SIGPIPE, SIG_IGN);
   cv::setNumThreads(4);
@@ -26,6 +26,10 @@ int main(int argc, char **argv) try {
          << Ort::GetVersionString() << " | OpenCV " << CV_VERSION << endl;
     cout << "Weights are not bundled. C1_MODELS points to an authorized "
             "AIModels directory (Capture One 16.7.3.3328 for Windows).\n";
+    cout << "Inference accepts --root DIR. verify checks installed models, "
+            "--all requires the full manifest.\n"
+            "Exit 2: partial mask or face results. See unavailable in the "
+            "output JSON.\n";
     for (auto &[k, v] : usage)
       cout << "photomasks " << k << " " << v << endl;
     return 0;
@@ -33,6 +37,7 @@ int main(int argc, char **argv) try {
   check(usage.contains(cmd), "Run photomasks --help");
   string hint = cmd + " " + usage.at(cmd);
   Args a;
+  bool strict = false;
   bool parse = false, interactive = false, brush = false, compare = false;
   int idx = 0, candidate = -1;
   J points = J::array();
@@ -60,7 +65,9 @@ int main(int argc, char **argv) try {
       cout << hint << endl;
       return 0;
     }
-    if ((cmd == "verify" || cmd == "mask") && x == "--root")
+    if (cmd == "verify" && x == "--all")
+      strict = true;
+    else if (cmd != "pack" && !cmd.starts_with("import-") && x == "--root")
       root = next();
     else if (cmd == "mask" && x == "--size") {
       int w = integer(next());
@@ -92,13 +99,11 @@ int main(int argc, char **argv) try {
       a.push_back(x);
     }
   }
-  manifest = loadJson(homeDir / "manifest.json");
+  if (cmd != "pack" && !cmd.starts_with("import-"))
+    loadManifest();
   if (cmd == "verify") {
-    check(a.empty() && !manifest.empty(), hint);
-    for (auto &row : manifest)
-      weight(fs::path(row.at("path").get<string>()).stem());
-    cout << J{{"verified", manifest.size()}, {"root", root}} << endl;
-    return 0;
+    check(a.empty(), hint);
+    return verifyModels(strict);
   }
   report = {{"ort", Ort::GetVersionString()},
             {"providers", Ort::GetAvailableProviders()},
@@ -111,6 +116,7 @@ int main(int argc, char **argv) try {
   }
   if (cmd == "calibrate") {
     check(a.size() >= 4, hint);
+    requireFeature(cmd);
     fresh(a[0]);
     calibrate(a);
     saveJson(fs::path(a[0]) / "report.json", report);
@@ -125,10 +131,19 @@ int main(int argc, char **argv) try {
   auto info = photo(a[0], im);
   Args rest(a.begin() + 2, a.end());
   if (cmd == "mask")
-    basic(im, d, info, rest, size.value_or(im.size()), feather, backend);
+    return basic(im, d, info, rest, size.value_or(im.size()), feather, backend);
   else if (cmd == "pack")
     pack(d, rest, info);
   else {
+    requireFeature(cmd);
+    if (parse) {
+      auto reason = unavailable("face:parse");
+      if (!reason.empty()) {
+        report["unavailable"]["parse"] = reason;
+        cerr << "face --parse: " << reason << "\n" << modelHelp << endl;
+        parse = false;
+      }
+    }
     fresh(d);
     report.update(info);
     try {
@@ -144,6 +159,8 @@ int main(int argc, char **argv) try {
       throw;
     }
     saveJson(d / "report.json", report);
+    if (report.contains("unavailable"))
+      return 2;
   }
 } catch (exception &e) {
   cerr << e.what() << endl;

@@ -17,8 +17,12 @@ for exe in [pm, raw]:
     assert "not found" not in libs and "libpython" not in libs
 with tempfile.TemporaryDirectory() as tmp:
     d = Path(tmp)
+    root = d / "missing"
+    status = json.loads(subprocess.check_output([pm, "verify", "--root", root]))
+    assert status["verified"] == 0 and status["available"] == []
+    assert len(status["missing"]) == status["total"] > 0
     missing = subprocess.run(
-        [pm, "verify", "--root", d / "missing"], capture_output=True, text=True
+        [pm, "verify", "--all", "--root", root], capture_output=True, text=True
     )
     assert (
         missing.returncode
@@ -28,6 +32,23 @@ with tempfile.TemporaryDirectory() as tmp:
     photo = d / "test.png"
     size = (2400, 3598)
     Image.new("RGB", size, "gray").save(photo)
+    for command, model in [
+        (["mask", photo, d / "out", "skin"], "skinMasking"),
+        (["face", photo, d / "out"], "faceMesh"),
+        (["point", photo, d / "out", "--point", "40", "50", "1"], "eSamDecoder"),
+        (["rank", photo, d / "out", "--compare", photo], "similarity"),
+        (["calibrate", d / "out", photo, photo, photo], "autoRotation"),
+    ]:
+        result = subprocess.run(
+            [pm, *command, "--root", root], capture_output=True, text=True
+        )
+        assert result.returncode == 1 and model in result.stderr, result.stderr
+        assert not (d / "out").exists()
+    broken = "Common/PeopleMasking/skinMasking.onnx"
+    (root / broken).parent.mkdir(parents=True)
+    (root / broken).write_bytes(b"invalid")
+    result = subprocess.run([pm, "verify", "--root", root], capture_output=True)
+    assert result.returncode == 1 and broken in json.loads(result.stdout)["invalid"]
     report = dict(
         source=str(photo.resolve()),
         size=size,

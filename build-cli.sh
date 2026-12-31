@@ -48,12 +48,8 @@ fi
 mkdir -p "$(dirname "$dest")"
 stage=$(mktemp -d "$HOME/.local/opt/.workflow-XXXXXX")
 cp -a "$work" "$stage/ready"
-if [[ -d "${C1_MODELS:-$root/PhotoMasks/AIModels}" ]]; then
-  "$stage/ready/photomasks/photomasks" verify
-else
-  "$stage/ready/photomasks/photomasks" --help >/dev/null
-  echo 'No model directory. Supply your own weights before inference.' >&2
-fi
+# No weights are required to install. Validate dependencies on demand.
+"$stage/ready/photomasks/photomasks" --help >/dev/null
 "$stage/ready/rawclassic/rawclassic" --help >/dev/null
 if [[ -e "$dest" ]]; then
   mv -T "$dest" "$stage/previous"

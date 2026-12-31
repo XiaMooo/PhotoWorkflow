@@ -15,6 +15,8 @@ description: 独立使用本机 ONNX 生成人物、皮肤、头发、衣服、�
 
 可独立处理任何来源的同构图 sRGB 预览。使用 C++ 原生命令，不需要 Python 环境。默认读取 ~/Desktop/Work/PhotoWorkflow/PhotoMasks/AIModels。若路径改变可设 C1_MODELS 指向 AIModels。模型清单、通道含义与研究局限见 [模型说明](references/models.md)。不在技能中分发模型。
 
+按功能使用用户有权使用的本地权重，不自动下载、不替换哈希。可用 photomasks verify 查看 available、missing、invalid，无需先通过 verify --all。pack 和导入不需要模型。mask 混合请求或 face --parse 返回 2 时，检查 masks.json 或 report.json 的 unavailable，告知缺少的功能及文件，只对实际生成并检查过的选区继续操作。返回 1 时先核对报错，不导入失败结果。
+
 ```sh
 S="$HOME/.codex/skills/photo-masks"
 P="$S/scripts"

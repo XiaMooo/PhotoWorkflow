@@ -10,8 +10,18 @@ raw=RawClassic/samples/DSC00593.ARW
 reject() { if "$@"; then
   echo "unexpected success $*" >&2; exit 1
 fi; }
-$p verify
+$p verify --all
 $p mask $f "$t/basic" face skin body hair clothes person subject background
+people=Common/PeopleMasking
+mkdir -p "$t/subset/$people"
+ln -s "$PWD/PhotoMasks/AIModels/$people/skinMasking.onnx" "$t/subset/$people/"
+$p verify --root "$t/subset"
+code=0
+$p mask $f "$t/mixed" subject skin --root "$t/subset" || code=$?
+test "$code" = 2
+cmp "$t/basic/skin.png" "$t/mixed/skin.png"
+test ! -e "$t/mixed/subject.png"
+grep -q subjectMasking "$t/mixed/masks.json"
 $p mask $f "$t/dnn" skin subject --backend=opencv
 $p mask $f "$t/small" skin --size 1200 1799 --feather 0
 $p face $f "$t/face" --parse
