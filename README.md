@@ -58,7 +58,7 @@ rank 的排序保存在输出目录 report.json。点选坐标需按实际 sRGB 
 
 三个 CLI 使用 C++20。RawClassic 调用同目录的 study 渲染器和系统 exiftool。PhotoMasks 使用 ONNX Runtime 和 OpenCV 5。`photo-handoff check` 只读检查 TIFF 和可选的光学设置。`photo-handoff film` 和 `photo-handoff light` 会通过 MCP 操作桌面，详见[交接与扫描](RawClassic/branches/README.md)。
 
-在 Arch x86_64 开发机上也可用 `./build-cli.sh`。它调用 CMake，将固定版本的 nlohmann-json 和 ONNX Runtime CPU 安装到本地构建缓存，需要 curl 和 bsdtar。默认把运行库与工具一起装到 ~/.local/opt/photo-workflow-cli，连接工作区的 PhotoMasks/AIModels 与 RawClassic/stages，入口位于 ~/.local/bin，保留上次安装。使用系统依赖时设 `SYSTEM_DEPS=1`。仅生成安装树用 `./build-cli.sh stage`。标准 CMake 安装和 CI 包不包含模型或色表。
+在 Arch x86_64 开发机上也可用 `./build-cli.sh`。它调用 CMake，将固定版本的 nlohmann-json 和 ONNX Runtime CPU 安装到本地构建缓存，需要 curl 和 bsdtar。默认把运行库与工具一起装到 ~/.local/opt/photo-workflow-cli，连接工作区的 PhotoMasks/AIModels 与 RawClassic/stages，入口位于 ~/.local/bin，保留上次安装。使用系统依赖时设 `SYSTEM_DEPS=1`。仅生成安装树用 `./build-cli.sh stage`。CMake 默认先找系统依赖，缺失时可复用已准备好的 .native/deps/usr 缓存。仅允许系统依赖时传入 `-DSYSTEM_DEPS=ON`。使用缓存中的运行库时默认一并安装。所有安装方式和 CI 包均不分发模型或色表。
 
 CTest 使用合成图与隔离的模拟编辑器，覆盖模型缺失、蒙版、冲突、扫描、DR 和校正路由。安装本机开发版后，`bash native/smoke.sh` 可使用现有私人样片、参考图、模型和色表进行回归，另需 jq 和 ImageMagick。结果在 .native/smoke.* 目录。
 

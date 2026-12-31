@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$(realpath "$0")")"
 dest="$HOME/.local/opt/photo-workflow-cli"
 build=.native/cmake
-opts=(-DBUNDLE_ORT=OFF -DCMAKE_PREFIX_PATH=)
+opts=(-DSYSTEM_DEPS=ON -DBUNDLE_ORT=OFF -DCMAKE_PREFIX_PATH=)
 if [[ ${SYSTEM_DEPS:-0} != 1 ]]; then
   bash native/deps.sh
   opts=(-DBUNDLE_ORT=ON "-DCMAKE_PREFIX_PATH=$PWD/.native/deps/usr")
