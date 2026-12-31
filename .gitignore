@@ -25,6 +25,9 @@
 /RawClassic/precurve/*
 !/RawClassic/precurve/study.cpp
 /PhotoMasks/*
+!/PhotoMasks/AIModels/
+/PhotoMasks/AIModels/*
+!/PhotoMasks/AIModels/README.md
 !/PhotoMasks/manifest.json
 !/PhotoMasks/README.md
 !/PhotoMasks/MODELS.md

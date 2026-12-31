@@ -11,6 +11,9 @@ from PIL import Image, ImageDraw
 stage = Path(".native/stage")
 pm = stage / "photomasks/photomasks"
 raw = stage / "rawclassic/rawclassic"
+guide = (pm.parent / "AIModels/README.md").read_text()
+for row in json.loads((pm.parent / "manifest.json").read_text()):
+    assert f"`{row['path']}`" in guide, row["path"]
 for exe in [pm, raw]:
     subprocess.run([exe, "--help"], check=True)
     libs = subprocess.check_output(["ldd", exe], text=True)
