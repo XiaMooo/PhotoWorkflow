@@ -21,8 +21,16 @@ fs::path weight(string key) {
   for (auto &row : manifest)
     if (fs::path(row.at("path").get<string>()).stem() == key) {
       auto path = root / row.at("path").get<string>();
+      check(fs::is_regular_file(path),
+            "Missing model: " + path.string() +
+            "\nWeights are not bundled. The manifest references Capture One "
+            "16.7.3.3328 for Windows. Set C1_MODELS to an authorized AIModels "
+            "directory containing Common/ and DirectML/. See "
+            "https://github.com/XiaMooo/PhotoWorkflow/blob/main/PhotoMasks/MODELS.md");
       check(sha(path) == row.at("sha256").get<string>(),
-            "Model checksum: " + path.string());
+            "Model checksum mismatch: " + path.string() +
+            "\nCheck the model version against PhotoMasks/manifest.json. "
+            "A matching architecture or filename is insufficient.");
       report["models"][key] = row;
       return path;
     }

@@ -25,6 +25,7 @@
 /PhotoMasks/*
 !/PhotoMasks/manifest.json
 !/PhotoMasks/README.md
+!/PhotoMasks/MODELS.md
 !/PhotoMasks/references/
 !/PhotoMasks/scripts/
 !/PhotoMasks/native/

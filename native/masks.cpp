@@ -24,6 +24,8 @@ int main(int argc, char **argv) try {
   if (cmd == "--help" || cmd == "-h") {
     cout << "PhotoMasks C++ | local sRGB previews | ORT "
          << Ort::GetVersionString() << " | OpenCV " << CV_VERSION << endl;
+    cout << "Weights are not bundled. C1_MODELS points to an authorized "
+            "AIModels directory (Capture One 16.7.3.3328 for Windows).\n";
     for (auto &[k, v] : usage)
       cout << "photomasks " << k << " " << v << endl;
     return 0;

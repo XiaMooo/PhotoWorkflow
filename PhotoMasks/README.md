@@ -1,5 +1,7 @@
 # PhotoMasks 独立模型与编辑器接口
 
+> **权重需另行准备。** 参考来源为 Windows 版 Capture One 16.7.3.3328 的 `AIModels` 目录。参阅[来源、许可和参数比对](MODELS.md)，确认使用权限后设置 `C1_MODELS`。
+
 本项目管理照片分割、选片、匹配参考图和修复研究。蒙版由 $photo-masks 调用。其他模型的研究进度见 NEXT.md。
 
 日常使用原生 `photomasks`，详见[项目入口](../README.md)。下面的 Python 示例仅供复现实验和旧版结果。重建研究环境时在此目录运行 `uv venv --python 3.12.12 .venv` 和 `uv pip install --python .venv/bin/python -r requirements.txt`。

@@ -17,6 +17,14 @@ for exe in [pm, raw]:
     assert "not found" not in libs and "libpython" not in libs
 with tempfile.TemporaryDirectory() as tmp:
     d = Path(tmp)
+    missing = subprocess.run(
+        [pm, "verify", "--root", d / "missing"], capture_output=True, text=True
+    )
+    assert (
+        missing.returncode
+        and "C1_MODELS" in missing.stderr
+        and "Capture One" in missing.stderr
+    )
     photo = d / "test.png"
     size = (2400, 3598)
     Image.new("RGB", size, "gray").save(photo)
