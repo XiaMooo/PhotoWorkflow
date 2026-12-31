@@ -1,0 +1,21 @@
+Common/BeautyMarks/beautyMarks.onnx images:FLOAT, 1x3x416x416 -> output:FLOAT, 1x3549x6 Transpose
+Common/BlemishRemoval/blemishRemoval.onnx input.1:FLOAT, 1x3x278x278 -> 122:FLOAT, 1x3x214x214 Sub
+Common/DustRemoval/dust.onnx images:FLOAT, 1x3x416x416 -> output:FLOAT, 1x3549x6 Transpose
+Common/FaceDetection/faceDetection.onnx input:FLOAT, Nonex3xNonexNone -> bbox:FLOAT, Concatbbox_dim_0xNonexConcatbbox_dim_2 confidence:FLOAT, Softmaxconfidence_dim_0xNonexSoftmaxconfidence_dim_2 landmark:FLOAT, Concatlandmark_dim_0xNonexConcatlandmark_dim_2 Softmax
+Common/FaceMesh/faceMesh.onnx input_12:FLOAT, 1x3x256x256 -> Identity:FLOAT, 1x1x1x1434 Identity_1:FLOAT, 1x1x1x1 Identity_2:FLOAT, 1x1 Reshape
+Common/MatchLook/MatchLookBrightness.onnx input.1:FLOAT, 1x3x384x384 -> 1106:FLOAT, 1x2 Cast
+Common/MatchLook/MatchLookBw.onnx input.1:FLOAT, 1x3x224x224 -> 1106:FLOAT, 1x7 Cast
+Common/MatchLook/MatchLookColor.onnx input.1:FLOAT, 1x3x384x384 -> 1118:FLOAT, 1x68 Cast
+Common/MatchLook/MatchLookExp.onnx input.1:FLOAT, 1x3x384x384 -> 1106:FLOAT, 1x3 Cast
+Common/PeopleMasking/skinMasking.onnx input_29:FLOAT, 1x512x512x3 -> Identity:FLOAT, 1x512x512x6 Transpose
+Common/Rotation/autoRotation.onnx conv2d_input:FLOAT, unk__41x384x384x1 -> thhCat:FLOAT, unk__42x25 Softmax
+Common/SamDecoder/eSamDecoder.onnx image_embeddings:FLOAT, 1x256x64x64 point_coords:FLOAT, 1x1x80x2 -> masks:FLOAT, 1x1x3x256x256 iou_predictions:FLOAT, 1x1x3 Reshape
+Common/SamEncoder/eSamEncoderPreUInt8.onnx input_image:FLOAT, 1024x1024x3 -> image_embeddings:FLOAT, 1x256x64x64 Add
+Common/Similarity/similarity.onnx input_1:FLOAT, 1x224x224x3 -> top_dropout:FLOAT, 1x1280 Squeeze
+Common/SubjectMasking/subjectMasking.onnx x:FLOAT, 1x3x320x320 -> 2073:FLOAT, 1x1x320x320 2074:FLOAT, 1x1x320x320 2075:FLOAT, 1x1x320x320 2076:FLOAT, 1x1x320x320 Sigmoid
+DirectML/FaceDetectionFP16.onnx input:FLOAT, Nonex3xNonexNone -> bbox:FLOAT, Concatbbox_dim_0xNonexConcatbbox_dim_2 confidence:FLOAT, Softmaxconfidence_dim_0xNonexSoftmaxconfidence_dim_2 landmark:FLOAT, Concatlandmark_dim_0xNonexConcatlandmark_dim_2 Cast
+DirectML/eSamEncoderPreFP16.onnx input_image:FLOAT, 1024x1024x3 -> image_embeddings:FLOAT, 1x256x64x64 Cast
+DirectML/faceParsingFP16.onnx input:FLOAT, 1x3x513x513 -> 609:FLOAT, 1x14x513x513 Cast
+DirectML/similarityFP16.onnx input_1:FLOAT, 1x224x224x3 -> top_dropout:FLOAT, 1x1280 Cast
+DirectML/skinMaskingFP16.onnx input_29:FLOAT, 1x512x512x3 -> Identity:FLOAT, 1x512x512x6 Cast
+DirectML/subjectMaskingFP16.onnx x:FLOAT, 1x3x320x320 -> 2073:FLOAT, 1x1x320x320 2074:FLOAT, 1x1x320x320 2075:FLOAT, 1x1x320x320 2076:FLOAT, 1x1x320x320 Cast

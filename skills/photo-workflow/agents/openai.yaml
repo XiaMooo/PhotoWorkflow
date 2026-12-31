@@ -1,0 +1,4 @@
+interface:
+  display_name: "照片全流程"
+  short_description: "从用户选择显影分支到 LightCraft 调色、核查镜头与成片"
+  default_prompt: "用 $photo-workflow 带我从 RAW 走到成片，先沿用或询问我的显影路线。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "照片蒙版"
+  short_description: "独立生成 ONNX 局部蒙版并按需导入 PhotoCraft 或 LightCraft"
+  default_prompt: "用 $photo-masks 生成所需的局部蒙版并核对边缘和对齐。"

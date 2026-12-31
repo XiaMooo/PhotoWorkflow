@@ -1,0 +1,59 @@
+name: PhotoWorkflow
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: workflow-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: archlinux:base
+    steps:
+      - name: Install Arch build dependencies
+        run: |
+          pacman -Syu --noconfirm --needed git gcc pkgconf libraw lcms2 libtiff json-c openssl zlib opencv onnxruntime-cpu nlohmann-json python-pillow
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile both native CLIs
+        run: SYSTEM_DEPS=1 ./build-cli.sh stage
+      - name: Test synthetic masks, input guards and offline editor bridges
+        run: python native/ci.py
+      - name: Bundle binaries and manifest only
+        run: |
+          tar -C .native/stage -czf PhotoWorkflow-arch-x86_64.tar.gz rawclassic/rawclassic rawclassic/study photomasks/photomasks photomasks/manifest.json
+          sha256sum PhotoWorkflow-arch-x86_64.tar.gz > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PhotoWorkflow-arch-x86_64
+          path: |
+            PhotoWorkflow-arch-x86_64.tar.gz
+            SHA256SUMS
+          retention-days: 14
+  spektralab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check submodule pin and desktop integration
+        working-directory: SpektraLab/desktop
+        run: |
+          test "$(git rev-parse HEAD)" = "$(git -C ../.. rev-parse HEAD:SpektraLab)"
+          npm ci --no-audit --no-fund
+          npm run typecheck
+          node_modules/.bin/vitest run src/shared/params.test.ts src/state/session-external-edits.test.ts --maxWorkers=2
+          node scripts/build-agent.mjs "$RUNNER_TEMP/app"
+          ln -s "$(command -v node)" "$RUNNER_TEMP/app/agents/node"
+          python3 agent/local-smoke.py "$RUNNER_TEMP/app"

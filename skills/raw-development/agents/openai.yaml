@@ -1,0 +1,4 @@
+interface:
+  display_name: "RAW 显影"
+  short_description: "选择 SpektraLab 或 RawClassic，输出可继续调色的母版"
+  default_prompt: "用 $raw-development 显影这张 RAW，检查曝光和镜头处理，输出 16 位 TIFF。"

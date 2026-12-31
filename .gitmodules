@@ -1,0 +1,4 @@
+[submodule "SpektraLab"]
+	path = SpektraLab
+	url = https://github.com/XiaMooo/SpektraLab.git
+	branch = local/arch-mcp

@@ -1,0 +1,330 @@
+[
+  {
+    "path": "Common/BeautyMarks/beautyMarks.onnx",
+    "sha256": "5dea06fa0d02b19f8cd936e979b1d743f9aca267b49da4be0590f0ba3b6349c4",
+    "bytes": 3676588,
+    "opset": [
+      11
+    ],
+    "input": {
+      "images": "FLOAT, 1x3x416x416"
+    },
+    "output": {
+      "output": "FLOAT, 1x3549x6"
+    }
+  },
+  {
+    "path": "Common/BlemishRemoval/blemishRemoval.onnx",
+    "sha256": "c6de9d4ae6f9d90c771e42370e91efc90fbbf41f8f06cb99517c18b736aa1db0",
+    "bytes": 1522197,
+    "opset": [
+      17
+    ],
+    "input": {
+      "input.1": "FLOAT, 1x3x278x278"
+    },
+    "output": {
+      "122": "FLOAT, 1x3x214x214"
+    }
+  },
+  {
+    "path": "Common/DustRemoval/dust.onnx",
+    "sha256": "30b280edd6036cab3b9865456c67c899a28e92700af939ad5d2b9e9ed195ec4e",
+    "bytes": 3597683,
+    "opset": [
+      11
+    ],
+    "input": {
+      "images": "FLOAT, 1x3x416x416"
+    },
+    "output": {
+      "output": "FLOAT, 1x3549x6"
+    }
+  },
+  {
+    "path": "Common/FaceDetection/faceDetection.onnx",
+    "sha256": "5c45500f085b636896dbc97e4f7238b2c3b0e4fe2973f7e379742074e57f695d",
+    "bytes": 109116335,
+    "opset": [
+      11
+    ],
+    "input": {
+      "input": "FLOAT, Nonex3xNonexNone"
+    },
+    "output": {
+      "bbox": "FLOAT, Concatbbox_dim_0xNonexConcatbbox_dim_2",
+      "confidence": "FLOAT, Softmaxconfidence_dim_0xNonexSoftmaxconfidence_dim_2",
+      "landmark": "FLOAT, Concatlandmark_dim_0xNonexConcatlandmark_dim_2"
+    }
+  },
+  {
+    "path": "Common/FaceMesh/faceMesh.onnx",
+    "sha256": "70fe4e14169ca084b03b8103077a4051296e07939a19c1fdfd1f18b3792b4048",
+    "bytes": 4955225,
+    "opset": [
+      11,
+      2
+    ],
+    "input": {
+      "input_12": "FLOAT, 1x3x256x256"
+    },
+    "output": {
+      "Identity": "FLOAT, 1x1x1x1434",
+      "Identity_1": "FLOAT, 1x1x1x1",
+      "Identity_2": "FLOAT, 1x1"
+    }
+  },
+  {
+    "path": "Common/MatchLook/MatchLookBrightness.onnx",
+    "sha256": "01d270ae23d84c99cf651d6c30811815fb322e0708f5ab3f4309134720171ac4",
+    "bytes": 45625803,
+    "opset": [
+      17
+    ],
+    "input": {
+      "input.1": "FLOAT, 1x3x384x384"
+    },
+    "output": {
+      "1106": "FLOAT, 1x2"
+    }
+  },
+  {
+    "path": "Common/MatchLook/MatchLookBw.onnx",
+    "sha256": "251ea7c05f624e5671564059610dae226716a680d69e76a7434174402af6e789",
+    "bytes": 45557540,
+    "opset": [
+      17
+    ],
+    "input": {
+      "input.1": "FLOAT, 1x3x224x224"
+    },
+    "output": {
+      "1106": "FLOAT, 1x7"
+    }
+  },
+  {
+    "path": "Common/MatchLook/MatchLookColor.onnx",
+    "sha256": "ce64ea15e0885fc12387d7b812a779c0175da5e58bc7dfc376953cf45223dc7b",
+    "bytes": 45695989,
+    "opset": [
+      17
+    ],
+    "input": {
+      "input.1": "FLOAT, 1x3x384x384"
+    },
+    "output": {
+      "1118": "FLOAT, 1x68"
+    }
+  },
+  {
+    "path": "Common/MatchLook/MatchLookExp.onnx",
+    "sha256": "f0e513442df7d0b3633af70e64f558708c3c4b6e3a2fe59c8f000902552415dc",
+    "bytes": 45626827,
+    "opset": [
+      17
+    ],
+    "input": {
+      "input.1": "FLOAT, 1x3x384x384"
+    },
+    "output": {
+      "1106": "FLOAT, 1x3"
+    }
+  },
+  {
+    "path": "Common/PeopleMasking/skinMasking.onnx",
+    "sha256": "d2600022c7b4363cfcb9898693d72486a2cfab9cbd45965b98df872dd968c1cf",
+    "bytes": 32167566,
+    "opset": [
+      15,
+      2
+    ],
+    "input": {
+      "input_29": "FLOAT, 1x512x512x3"
+    },
+    "output": {
+      "Identity": "FLOAT, 1x512x512x6"
+    }
+  },
+  {
+    "path": "Common/Rotation/autoRotation.onnx",
+    "sha256": "93c9ec0132913f1e46378bc2f42c0acbec48cfff84c6b5844dbee7aa7e2cb388",
+    "bytes": 44630031,
+    "opset": [
+      9
+    ],
+    "input": {
+      "conv2d_input": "FLOAT, unk__41x384x384x1"
+    },
+    "output": {
+      "thhCat": "FLOAT, unk__42x25"
+    }
+  },
+  {
+    "path": "Common/SamDecoder/eSamDecoder.onnx",
+    "sha256": "cd49a9ab0d036db4318381a0663beff16eccbc6c4b01155280bcd77c756cba17",
+    "bytes": 16549795,
+    "opset": [
+      17
+    ],
+    "input": {
+      "image_embeddings": "FLOAT, 1x256x64x64",
+      "point_coords": "FLOAT, 1x1x80x2",
+      "point_labels": "FLOAT, 1x1x80",
+      "orig_im_size": "FLOAT, 2"
+    },
+    "output": {
+      "masks": "FLOAT, 1x1x3x256x256",
+      "iou_predictions": "FLOAT, 1x1x3"
+    }
+  },
+  {
+    "path": "Common/SamEncoder/eSamEncoderPreUInt8.onnx",
+    "sha256": "c0c9845b45f7813f93abe17d48d101330b6ffee78f9909359f979020dc32dc4d",
+    "bytes": 28947264,
+    "opset": [
+      17,
+      1,
+      4,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "input": {
+      "input_image": "FLOAT, 1024x1024x3"
+    },
+    "output": {
+      "image_embeddings": "FLOAT, 1x256x64x64"
+    }
+  },
+  {
+    "path": "Common/Similarity/similarity.onnx",
+    "sha256": "3a2d810dbf26867369328f78e8729e42beb6ce4ad12201649987ae83c16e7616",
+    "bytes": 16079290,
+    "opset": [
+      15,
+      2
+    ],
+    "input": {
+      "input_1": "FLOAT, 1x224x224x3"
+    },
+    "output": {
+      "top_dropout": "FLOAT, 1x1280"
+    }
+  },
+  {
+    "path": "Common/SubjectMasking/subjectMasking.onnx",
+    "sha256": "6c10cb310eaef30f7dda0f9df6e097fbeaa5ffc06b6c45f7baedfc4a160ee423",
+    "bytes": 176056532,
+    "opset": [
+      14
+    ],
+    "input": {
+      "x": "FLOAT, 1x3x320x320"
+    },
+    "output": {
+      "2073": "FLOAT, 1x1x320x320",
+      "2074": "FLOAT, 1x1x320x320",
+      "2075": "FLOAT, 1x1x320x320",
+      "2076": "FLOAT, 1x1x320x320",
+      "2077": "FLOAT, 1x1x320x320",
+      "2078": "FLOAT, 1x1x320x320",
+      "2079": "FLOAT, 1x1x320x320"
+    }
+  },
+  {
+    "path": "DirectML/FaceDetectionFP16.onnx",
+    "sha256": "594add6f89d4ba2e604895ce9bf8ed7ca41715fcdd1d3594d689340bc4d08940",
+    "bytes": 54611031,
+    "opset": [
+      11
+    ],
+    "input": {
+      "input": "FLOAT, Nonex3xNonexNone"
+    },
+    "output": {
+      "bbox": "FLOAT, Concatbbox_dim_0xNonexConcatbbox_dim_2",
+      "confidence": "FLOAT, Softmaxconfidence_dim_0xNonexSoftmaxconfidence_dim_2",
+      "landmark": "FLOAT, Concatlandmark_dim_0xNonexConcatlandmark_dim_2"
+    }
+  },
+  {
+    "path": "DirectML/eSamEncoderPreFP16.onnx",
+    "sha256": "67bca33733e62b6ebf9cbe5b879a44013aab22989626d199b878e122a4332463",
+    "bytes": 44907577,
+    "opset": [
+      17
+    ],
+    "input": {
+      "input_image": "FLOAT, 1024x1024x3"
+    },
+    "output": {
+      "image_embeddings": "FLOAT, 1x256x64x64"
+    }
+  },
+  {
+    "path": "DirectML/faceParsingFP16.onnx",
+    "sha256": "fc23d8ed2d1caa2ba6fbf74e93d66f51a6882395c8740dd772a1ea4d4c04c923",
+    "bytes": 79510712,
+    "opset": [
+      17
+    ],
+    "input": {
+      "input": "FLOAT, 1x3x513x513"
+    },
+    "output": {
+      "609": "FLOAT, 1x14x513x513"
+    }
+  },
+  {
+    "path": "DirectML/similarityFP16.onnx",
+    "sha256": "86bf3759d529addce96c6e45e09a71a05358403a7121497fc4d4fa7dd1a3c71d",
+    "bytes": 8082031,
+    "opset": [
+      15,
+      2
+    ],
+    "input": {
+      "input_1": "FLOAT, 1x224x224x3"
+    },
+    "output": {
+      "top_dropout": "FLOAT, 1x1280"
+    }
+  },
+  {
+    "path": "DirectML/skinMaskingFP16.onnx",
+    "sha256": "0fc2ad8b857118606e66a4f6522545f2a338dbbd4101cdac995c4dccf08a85a8",
+    "bytes": 16295508,
+    "opset": [
+      15,
+      2
+    ],
+    "input": {
+      "input_29": "FLOAT, 1x512x512x3"
+    },
+    "output": {
+      "Identity": "FLOAT, 1x512x512x6"
+    }
+  },
+  {
+    "path": "DirectML/subjectMaskingFP16.onnx",
+    "sha256": "ac9024a218e4bab7306f7cb728220313c90c1509a236087d90b51856d2c75e25",
+    "bytes": 88151562,
+    "opset": [
+      14
+    ],
+    "input": {
+      "x": "FLOAT, 1x3x320x320"
+    },
+    "output": {
+      "2073": "FLOAT, 1x1x320x320",
+      "2074": "FLOAT, 1x1x320x320",
+      "2075": "FLOAT, 1x1x320x320",
+      "2076": "FLOAT, 1x1x320x320",
+      "2077": "FLOAT, 1x1x320x320",
+      "2078": "FLOAT, 1x1x320x320",
+      "2079": "FLOAT, 1x1x320x320"
+    }
+  }
+]

@@ -1,0 +1,4 @@
+interface:
+  display_name: "LightCraft 调色"
+  short_description: "通过桌面 MCP 比较母版、核查光学校正、调色和导出"
+  default_prompt: "用 $lightcraft 在可见的 LightCraft 窗口核对当前照片和镜头校正，再按我的要求调色。"
