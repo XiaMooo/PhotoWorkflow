@@ -25,9 +25,9 @@ jobs:
         run: SYSTEM_DEPS=1 ./build-cli.sh stage
       - name: Test synthetic masks, input guards and offline editor bridges
         run: python native/ci.py
-      - name: Bundle binaries and manifest only
+      - name: Bundle binaries, manifest and license notices
         run: |
-          tar -C .native/stage -czf PhotoWorkflow-arch-x86_64.tar.gz rawclassic/rawclassic rawclassic/study photomasks/photomasks photomasks/manifest.json
+          tar -C .native/stage -czf PhotoWorkflow-arch-x86_64.tar.gz rawclassic/rawclassic rawclassic/study photomasks/photomasks photomasks/manifest.json LICENSE THIRD_PARTY_NOTICES.md PhotoMasks/MODELS.md PhotoMasks/manifest.json licenses
           sha256sum PhotoWorkflow-arch-x86_64.tar.gz > SHA256SUMS
       - uses: actions/upload-artifact@v7.0.2
         with:

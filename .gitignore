@@ -1,5 +1,7 @@
 # This worktree also contains private experiments. Publish only source paths.
 /*
+!/LICENSE
+!/THIRD_PARTY_NOTICES.md
 !/.github/
 !/.gitignore
 !/.gitmodules

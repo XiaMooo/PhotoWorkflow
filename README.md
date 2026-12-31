@@ -18,7 +18,7 @@ Arch Linux x86_64 系统依赖包括 gcc、pkgconf、libraw、lcms2、libtiff、
 - [SpektraLab fork](https://github.com/XiaMooo/SpektraLab/tree/local/arch-mcp) 使用 Git submodule 锁定提交。更新时先在 fork 上传新版本，再在主仓库提交 `git add SpektraLab` 的变动。
 - 公开仓库不含照片、模型权重、专有 LUT 或提取工具。蒙版推理需自行提供有权使用的模型，在 `PhotoMasks/AIModels` 下按 manifest.json 布局放置，或设置 `C1_MODELS`。用 `photomasks verify` 检查。RawClassic 的 CC / NC 渲染需自行提供兼容的 `RawClassic/stages/decoded/manifest.json` 与表文件，格式由 [加载器](RawClassic/stages/decoded.hpp) 定义。缺少这些数据时仍可构建 CLI、处理现有蒙版和使用 SpektraLab。
 - 将 [skills](skills/) 下的四个目录安装到 `~/.codex/skills/`，保留已有配置。示例工作区为 `~/Desktop/Work/PhotoWorkflow`，其他路径请按实际位置替换。
-- GitHub Actions 测试两套原生 CLI、合成蒙版、离线编辑器协议和固定版本的 SpektraLab 桌面参数、历史及 MCP。CI 仅模拟 Tauri 的授权状态接口，使用真实 Node MCP 服务和 Unix socket。构建产物只含两个 CLI、study 和模型清单。解压后将 rawclassic/stages 链接至本地 RawClassic/stages，设置 C1_MODELS，使用与构建环境兼容的 Arch 系统库。真实 RAW、权重推理、GPU 和可见窗口需另行验证。
+- GitHub Actions 测试两套原生 CLI、合成蒙版、离线编辑器协议和固定版本的 SpektraLab 桌面参数、历史及 MCP。CI 仅模拟 Tauri 的授权状态接口，使用真实 Node MCP 服务和 Unix socket。构建产物包含两个 CLI、study、模型清单及许可与来源说明。解压后将 rawclassic/stages 链接至本地 RawClassic/stages，设置 C1_MODELS，使用与构建环境兼容的 Arch 系统库。真实 RAW、权重推理、GPU 和可见窗口需另行验证。
 
 
 从 Codex 的 `$photo-workflow` 进入完整流程。保留原片，选择一条显影路线，输出 16 位 TIFF，再通过可见的 LightCraft MCP 调色。比较时分别从同一份 RAW 开始。
@@ -54,3 +54,7 @@ rank 的排序保存在输出目录 report.json。点选坐标需按实际 sRGB 
 开发回归用 `native/smoke.sh`，需要现有的两套 Python 测试环境、旧版参考图与本机样片。输出保留在脚本打印的 .native/smoke.* 下。编辑器测试仅使用隔离的模拟 MCP，不修改桌面。像素对比请看灰度与选区重合率，OpenCV 的羽化、仿射采样和多边形描边会令边界与旧版略有区别。calibrate 只用于研究相对响应，不能自动修正照片角度或曝光。
 
 mask 默认使用 ORT CPU，--backend opencv 使用系统 OpenCV 的 CPU DNN，仅覆盖八个基础选区。--feather 为模型网格上的高斯半径，0 关闭附加模糊。其他模型继续走 ORT。基准脚本为 PhotoMasks/scripts/bench_backends.py，在 PhotoMasks 下用 .venv/bin/python 运行。
+
+## 许可
+
+主仓库原创代码和文档采用 [MIT](LICENSE)。SpektraLab 子模块、第三方组件及数据按各自条款使用，详见[第三方声明](THIRD_PARTY_NOTICES.md)与[模型参数比对](PhotoMasks/MODELS.md)。RawClassic 的显影代码已公开，原始 LUT、解码表和曲线数据未包含在内。
