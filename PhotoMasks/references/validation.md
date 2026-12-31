@@ -1,10 +1,10 @@
 # 本机验证记录
 
-2026-12-31，PhotoMasks/.venv，ORT 1.32.0，CPUExecutionProvider，新增脚本用 4 个推理线程。唯一本地实拍为 fixtures/neutral.jpg，2400×3598。没有人工标注，所有 IoU 都衡量一致性。没有测编辑器导入或修改桌面。README 的 replay 命令会另建目录。以下路径相对于项目 experiments/。
+2026-12-31，ORT 1.32.0，CPUExecutionProvider，新增命令用 4 个推理线程。唯一本地实拍为 fixtures/neutral.jpg，2400×3598。没有人工标注，所有 IoU 都衡量一致性。没有测编辑器导入或修改桌面。以下路径相对于项目 experiments/。
 
 ## 归档与基线
 
-archive.py --verify 通过 21 项。first/base 用 scripts/masks.py 重跑 skin subject face hair body person clothes background，smoke 的 skin、subject 灰度与 alpha 共四张 PNG 均 cmp 相同。final-face、point、final-study 的 report.json 汇总覆盖 21 个文件，记录实际参数、SHA-256、模型签名、输入范围、输出范围、每次推理耗时。scripts/test_detail.py 检查坐标、提示点、候选拒绝、格点解码和本机产物，含三组 alpha 与灰度一致性。
+权重校验 通过 21 项。first/base 重跑 skin subject face hair body person clothes background，smoke 的 skin、subject 灰度与 alpha 共四张 PNG 均 cmp 相同。final-face、point、final-study 的 report.json 汇总覆盖 21 个文件，记录实际参数、SHA-256、模型签名、输入范围、输出范围、每次推理耗时。测试覆盖坐标、提示点、候选拒绝、格点解码和本机产物，含三组 alpha 与灰度一致性。
 
 ## 人脸
 

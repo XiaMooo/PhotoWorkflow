@@ -18,12 +18,12 @@ description: 单独用 SpektraLab 显影、胶卷印放、颗粒控制或 RawCla
 3. 需要重新测光时先 Process，再微调印放亮度和配色。检查相纸输出，避免在这一步压死暗部或截白。默认保留胶片和相纸特性，额外创意曲线留给 LightCraft。已经剪裁的细节需回到上游重新输出。
 4. 默认保留原生颗粒。需要干净母版时在 Pre-Dev → Film Format → Grain 关闭并重新渲染。此开关影响预览和导出。光晕、眩光分别决定。颗粒随胶片、画幅、曝光和局部密度变化，别用固定乘性噪声替代，也别重复加颗粒。
 
-在用户可见窗口用 MCP 核对历史、检查点和参数。branches/film.py 仅用于全新默认 Portra 400 与 Supra Endura，其他配方按本机连接说明操作。
+在用户可见窗口用 MCP 核对历史、检查点和参数。photo-handoff film RAW 仅用于全新默认 Portra 400 与 Supra Endura，其他配方按本机连接说明操作。
 
 ## 母版
 
-输出全分辨率无损 RGB TIFF，每通道 16 位，嵌入 ProPhoto RGB ICC。跳过 DI、提前缩图与锐化。使用 ../lightcraft/scripts/check_handoff.py 检查。记录原片与母版路径、设置、镜头处理、尺寸和 ICC。
+输出全分辨率无损 RGB TIFF，每通道 16 位，嵌入 ProPhoto RGB ICC。跳过 DI、提前缩图与锐化。使用 photo-handoff check TIFF 检查。记录原片与母版路径、设置、镜头处理、尺寸和 ICC。
 
 ## SpektraLab 扫描分支
 
-用户要求冲扫、SP3000 / Frontier、诺日士 / Noritsu 或中性扫描时，从负片显影直接进入 RGB 扫描，跳过相纸。常规印放保留原流程。只要求扫描而未指定风格时用 neutral。日常版左栏相纸列表的数字分组可选择 RGB 扫描。用 get_schema 核对 rgbScan、scanStyle 和 scanStrength。编辑 params.rgbScan=true，scanStyle 取 neutral、frontier 或 noritsu，scanStrength 为 0 至 100。0 绕过风格，保留扫描反转。返回相纸设 rgbScan=false。不要把 scanFilm 或 DI 当作 RGB 扫描。读回设置并查预览。两种风格是近似模拟，满强度可能加重反差，不预设固定曝光差。对比时保持同一曝光、胶卷、颗粒和镜头处理。脚本用 branches/film.py 的 --scan 和 --strength，参见分支 README。保持镜头只校正一次。
+用户要求冲扫、SP3000 / Frontier、诺日士 / Noritsu 或中性扫描时，从负片显影直接进入 RGB 扫描，跳过相纸。常规印放保留原流程。只要求扫描而未指定风格时用 neutral。日常版左栏相纸列表的数字分组可选择 RGB 扫描。用 get_schema 核对 rgbScan、scanStyle 和 scanStrength。编辑 params.rgbScan=true，scanStyle 取 neutral、frontier 或 noritsu，scanStrength 为 0 至 100。0 绕过风格，保留扫描反转。返回相纸设 rgbScan=false。不要把 scanFilm 或 DI 当作 RGB 扫描。读回设置并查预览。两种风格是近似模拟，满强度可能加重反差，不预设固定曝光差。对比时保持同一曝光、胶卷、颗粒和镜头处理。命令用 photo-handoff film RAW 的 --scan 和 --strength，参见分支 README。保持镜头只校正一次。

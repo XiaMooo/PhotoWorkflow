@@ -20,7 +20,7 @@
 
 自动发现已开放的窗口可尝试  `lightcraft-cli mcp --when-closed error`，确认 Settings → AI Agents 已允许，并核对 doc_inspect、活动照片及路径。已有本机控制端口时也可用 `lightcraft-cli mcp --connect 127.0.0.1:7980`，以实际地址为准。按 tools/list 使用 list_controls、get_develop、set_develop、render_preview。若提示缺少 AI-MCP 标志或设置，保持严格连接，改查已有控制端口。不要移除 --when-closed error 后裸连。显式 --connect 即使未连上也可能列出工具，必须实际调用 doc_inspect 确认成功。禁止附加 FILES、--library、--demo 或 --headless 到可见会话。
 
-检查 result.optics。lens_profile 为 false 时，profile_distortion 和 profile_vignetting 即使为 100 也不表示开启。去边色相区间同理，须看实际 amount。检查脚本还接受直接保存的 optics 对象。请将设置与对应照片路径配对，脚本不验证二者关联。
+检查 result.optics。lens_profile 为 false 时，profile_distortion 和 profile_vignetting 即使为 100 也不表示开启。去边色相区间同理，须看实际 amount。检查命令还接受直接保存的 optics 对象。请将设置与对应照片路径配对，命令不验证二者关联。
 
 ## 两种模式都要留意
 

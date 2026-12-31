@@ -12,9 +12,4 @@ systemd-run --user --collect --unit=photo-masks-photocraft \
   --automation-read-root "$WORK" --automation-write-root "$WORK"
 ```
 
-WORK 使用绝对路径。pc.py 无参数列工具，带工具名和一个 JSON 对象调用。session_list 返回的 content 首项 text 为 JSON 字符串，可用 jq '.[0].text|fromjson|.session' 解码。保存前核对活动路径与 revision，确认新路径未占用，再执行类似以下命令。
-
-```sh
-python "$P/pc.py" doc_save '{"path":"portrait-masks.pcraft"}'
-photocraft-cli info "$WORK/portrait-masks.pcraft" | jq '.layers[]|[.name,.hasMask]'
-```
+WORK 使用绝对路径。通过 `photocraft-cli mcp --bridge "$PC_PORT" --control-token-file "$PC_TOKEN"` 连接当前窗口。调用 session_list 和 doc_inspect 核对活动路径与 revision。确认新路径未占用后，按需调用 doc_save，使用 photocraft-cli info 核对保存结果。

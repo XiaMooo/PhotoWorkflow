@@ -17,20 +17,26 @@ jobs:
     steps:
       - name: Install Arch build dependencies
         run: |
-          pacman -Syu --noconfirm --needed git gcc pkgconf libraw lcms2 libtiff json-c openssl zlib opencv onnxruntime-cpu nlohmann-json python-pillow
+          pacman -Syu --noconfirm --needed git gcc pkgconf libraw lcms2 libtiff json-c openssl zlib opencv onnxruntime-cpu nlohmann-json cmake make nodejs
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - name: Compile both native CLIs
-        run: SYSTEM_DEPS=1 ./build-cli.sh stage
-      - name: Test synthetic masks, input guards and offline editor bridges
-        run: python native/ci.py
-      - name: Bundle binaries, manifest and license notices
+      - name: Configure and build native tools
         run: |
-          tar -C .native/stage -czf PhotoWorkflow-arch-x86_64.tar.gz rawclassic/rawclassic rawclassic/study photomasks/photomasks photomasks/manifest.json photomasks/AIModels/README.md LICENSE THIRD_PARTY_NOTICES.md PhotoMasks/MODELS.md PhotoMasks/manifest.json licenses
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 3
+      - name: Test native CLIs and offline editor bridges
+        run: ctest --test-dir build --output-on-failure
+      - name: Install and verify the redistributable package
+        run: |
+          cmake --install build --prefix "$PWD/package"
+          package/bin/photomasks verify
+          package/bin/rawclassic --help
+          package/bin/photo-handoff --help
+          tar -C package -czf PhotoWorkflow-arch-x86_64.tar.gz bin rawclassic photomasks LICENSE THIRD_PARTY_NOTICES.md PhotoMasks licenses
           tar -tzf PhotoWorkflow-arch-x86_64.tar.gz > package-files.txt
           grep -Fx 'photomasks/AIModels/README.md' package-files.txt
-          if grep -Fvx 'photomasks/AIModels/README.md' package-files.txt | grep -Ei '(^|/)AIModels(/|$)|\.(onnx([._]data)?|ort|u16|p1x|cube)$'; then
+          if grep -Fvx -e 'photomasks/AIModels/README.md' -e 'photomasks/AIModels/' package-files.txt | grep -Ei '(^|/)AIModels(/|$)|\.(onnx([._]data)?|ort|u16|p1x|cube)$'; then
             echo "Unexpected model or color data in package" >&2
             exit 1
           fi
@@ -63,6 +69,4 @@ jobs:
           node scripts/build-agent.mjs "$RUNNER_TEMP/app"
           ln -s "$(command -v node)" "$RUNNER_TEMP/app/agents/node"
       - name: Test MCP socket with a simulated Tauri access flag
-        env:
-          SPEKTRALAB_AGENT_APP: ${{ github.workspace }}/native/test-agent-status.py
-        run: timeout 45s python3 SpektraLab/desktop/agent/local-smoke.py "$RUNNER_TEMP/app"
+        run: timeout 45s node native/socket.mjs "$RUNNER_TEMP/app"

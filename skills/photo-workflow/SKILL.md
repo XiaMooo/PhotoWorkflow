@@ -5,7 +5,7 @@ description: 用户要从 RAW 修到成片、选显影路线、比较两条分�
 
 # 从 RAW 到成片
 
-本机项目根目录为 `~/Desktop/Work/PhotoWorkflow`。显影程序分别位于 RawClassic 和 SpektraLab，蒙版模型和样片位于 PhotoMasks。RawClassic 与蒙版分别调用 ~/.local/bin/rawclassic 和 ~/.local/bin/photomasks 原生 CLI，日常使用无需 Python 环境。
+本机项目根目录为 `~/Desktop/Work/PhotoWorkflow`。显影程序分别位于 RawClassic 和 SpektraLab，蒙版模型和样片位于 PhotoMasks。RawClassic 与蒙版分别调用 ~/.local/bin/rawclassic 和 ~/.local/bin/photomasks 原生 CLI。
 
 ## 让用户决定显影路线
 

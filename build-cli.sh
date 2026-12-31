@@ -1,12 +1,35 @@
 #!/usr/bin/env bash
+# Arch workstation shortcut. CMake owns compilation and installation.
 set -euo pipefail
 cd "$(dirname "$(realpath "$0")")"
-root=$PWD
 dest="$HOME/.local/opt/photo-workflow-cli"
-for name in photomasks rawclassic; do
+build=.native/cmake
+opts=(-DBUNDLE_ORT=OFF -DCMAKE_PREFIX_PATH=)
+if [[ ${SYSTEM_DEPS:-0} != 1 ]]; then
+  bash native/deps.sh
+  opts=(-DBUNDLE_ORT=ON "-DCMAKE_PREFIX_PATH=$PWD/.native/deps/usr")
+else
+  build=.native/system
+fi
+cmake -S . -B "$build" -DCMAKE_BUILD_TYPE=Release "${opts[@]}"
+case "${1:-}" in
+  masks) cmake --build "$build" --target photomasks; exit ;;
+  raw) cmake --build "$build" --target rawclassic; exit ;;
+  stage|'') ;;
+  *) echo 'Usage: build-cli.sh [stage|raw|masks]' >&2; exit 2 ;;
+esac
+cmake --build "$build" --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-3}"
+if [[ ${1:-} == stage ]]; then
+  if [[ -e .native/stage ]]; then mv .native/stage "$(mktemp -d .native/old-stage.XXXXXX)/previous"; fi
+  cmake --install "$build" --prefix "$PWD/.native/stage"
+  exit
+fi
+names=(photomasks rawclassic photo-handoff)
+mkdir -p "$HOME/.local/bin" "$(dirname "$dest")"
+for name in "${names[@]}"; do
   link="$HOME/.local/bin/$name"
   if [[ -e "$link" || -L "$link" ]]; then
-    [[ $(readlink "$link" || true) == "$dest/$name/$name" ]] || {
+    [[ -L "$link" && $(readlink "$link") == "$dest/"*"/$name" ]] || {
       echo "occupied: $link" >&2; exit 1
     }
   fi
@@ -14,53 +37,17 @@ done
 if [[ -e "$dest" ]]; then
   [[ -x "$dest/rawclassic/rawclassic" && -x "$dest/photomasks/photomasks" && ! -L "$dest" ]] || exit 2
 fi
-if [[ ${SYSTEM_DEPS:-0} == 1 ]]; then
-  dep=/usr
-else
-  bash native/deps.sh
-  dep="$root/.native/deps/usr"
-fi
-work="$root/.native/stage"
-r="$work/rawclassic"
-p="$work/photomasks"
-mkdir -p "$r" "$p" "$work/licenses" "$work/PhotoMasks"
-cp LICENSE THIRD_PARTY_NOTICES.md "$work/"
-cp PhotoMasks/MODELS.md PhotoMasks/manifest.json "$work/PhotoMasks/"
-cp "$dep/share/licenses/nlohmann-json/LICENSE.MIT" "$work/licenses/nlohmann-json.txt"
-cp "$dep/share/licenses/onnxruntime-cpu/LICENSE" "$work/licenses/onnxruntime.txt"
-cp "$dep/share/licenses/onnxruntime-cpu/ThirdPartyNotices.txt" "$work/licenses/onnxruntime-third-party.txt"
-ln -sfn "$root/RawClassic/stages" "$r/stages"
-ln -sfn "$root/PhotoMasks/AIModels" "$p/AIModels"
-cp PhotoMasks/manifest.json "$p/"
-if [[ "$dep" != /usr ]]; then
-  cp -a "$dep"/lib/libonnxruntime*.so* "$p/"
-else
-  rm -f "$p"/libonnxruntime*.so*
-fi
-cxx=(g++ -O2 -std=c++20 -I"$dep/include" -Wall -Wextra)
-if [[ "${1:-}" != masks ]]; then
-  g++ -O3 -std=c++20 -fopenmp RawClassic/precurve/study.cpp -o "$r/study" $(pkg-config --cflags --libs libraw lcms2 libtiff-4 json-c libcrypto)
-  "${cxx[@]}" native/raw.cpp -o "$r/rawclassic" -lcrypto
-fi
-[[ "${1:-}" != raw ]] || exit 0
-"${cxx[@]}" native/masks.cpp -o "$p/photomasks" -L"$dep/lib" -Wl,-rpath,'$ORIGIN' -lonnxruntime $(pkg-config --cflags opencv5) -lopencv_imgcodecs -lopencv_imgproc -lopencv_geometry -lopencv_dnn -lopencv_core -lcrypto -lz
-[[ "${1:-}" == "" ]] || exit 0
-mkdir -p "$(dirname "$dest")"
 stage=$(mktemp -d "$HOME/.local/opt/.workflow-XXXXXX")
-cp -a "$work" "$stage/ready"
-# No weights are required to install. Validate dependencies on demand.
-"$stage/ready/photomasks/photomasks" --help >/dev/null
-"$stage/ready/rawclassic/rawclassic" --help >/dev/null
-if [[ -e "$dest" ]]; then
-  mv -T "$dest" "$stage/previous"
-fi
+cmake --install "$build" --prefix "$stage/ready"
+# Only link private data into this workstation's installation.
+mv "$stage/ready/photomasks/AIModels" "$stage/guide"
+ln -s "$PWD/PhotoMasks/AIModels" "$stage/ready/photomasks/AIModels"
+ln -s "$PWD/RawClassic/stages" "$stage/ready/rawclassic/stages"
+for name in "${names[@]}"; do "$stage/ready/bin/$name" --help >/dev/null; done
+if [[ -e "$dest" ]]; then mv -T "$dest" "$stage/previous"; fi
 if ! mv -T "$stage/ready" "$dest"; then
   [[ ! -e "$stage/previous" ]] || mv -T "$stage/previous" "$dest"
   exit 1
 fi
-mkdir -p "$HOME/.local/bin"
-for name in photomasks rawclassic; do
-  link="$HOME/.local/bin/$name"
-  [[ -L "$link" ]] || ln -s "$dest/$name/$name" "$link"
-done
-if [[ -e "$stage/previous" ]]; then echo "Previous installation: $stage/previous"; else rmdir "$stage"; fi
+for name in "${names[@]}"; do ln -sfn "$dest/bin/$name" "$HOME/.local/bin/$name"; done
+if [[ -e "$stage/previous" ]]; then echo "Previous installation: $stage/previous"; fi

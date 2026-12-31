@@ -32,9 +32,6 @@
 !/PhotoMasks/README.md
 !/PhotoMasks/MODELS.md
 !/PhotoMasks/references/
-!/PhotoMasks/scripts/
-!/PhotoMasks/native/
-!/PhotoMasks/requirements.txt
 !/PhotoMasks/NEXT.md
 __pycache__/
 .venv/
@@ -53,3 +50,4 @@ __pycache__/
 *.tif*
 *.log
 .env*
+!/CMakeLists.txt

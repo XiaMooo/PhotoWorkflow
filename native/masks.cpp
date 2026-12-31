@@ -14,6 +14,7 @@ const map<string, string> usage = {
     {"calibrate", "NEW_DIR IMAGE IMAGE IMAGE ..."},
     {"import-lc",
      "IMAGE MASK_DIR BACKUP.json PART... [--addr 127.0.0.1:7980] [--brush]"},
+    {"import-alpha", "IMAGE REVISION ALPHA.png LABEL"},
     {"import-pc", "IMAGE REVISION MASK_DIR PART..."},
     {"verify", "[--root DIR] [--all]"}};
 int main(int argc, char **argv) try {
@@ -109,6 +110,14 @@ int main(int argc, char **argv) try {
             {"providers", Ort::GetAvailableProviders()},
             {"command", args},
             {"models", J::object()}};
+  if (cmd == "import-alpha") {
+    check(a.size() == 4 && !a[3].empty() &&
+              fs::path(a[2]).extension() == ".png",
+          hint);
+    auto file = fs::canonical(a[0]);
+    importPC(file, {}, dimensions(readRGB(file)), {a[3]}, integer(a[1]), a[2]);
+    return 0;
+  }
   if (cmd.starts_with("import-")) {
     check(a.size() >= 4, hint);
     editor(cmd, a, addr, brush);

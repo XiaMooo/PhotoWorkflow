@@ -9,17 +9,15 @@ description: 独立使用本机 ONNX 生成人物、皮肤、头发、衣服、�
 
 ## 本机命令优先
 
-直接调用 ~/.local/bin/photomasks，子命令 mask、face、point、pack、rank、verify。基础选区用 photomasks mask IMAGE NEW_DIR skin subject --feather 1.25，默认 ORT CPU。仅要求 OpenCV 时加 --backend opencv。其余推理保留 ORT。脚本命令用于开发调试。import-lc 和 import-pc 仍需连接可见 MCP 并检查目标。用法见 ~/Desktop/Work/PhotoWorkflow/README.md。
+直接调用 ~/.local/bin/photomasks，子命令 mask、face、point、pack、rank、verify。基础选区用 photomasks mask IMAGE NEW_DIR skin subject --feather 1.25，默认 ORT CPU。仅要求 OpenCV 时加 --backend opencv。其余推理保留 ORT。import-lc 和 import-pc 仍需连接可见 MCP 并检查目标。用法见 ~/Desktop/Work/PhotoWorkflow/README.md。
 
 ## 生成
 
-可独立处理任何来源的同构图 sRGB 预览。使用 C++ 原生命令，不需要 Python 环境。默认读取 ~/Desktop/Work/PhotoWorkflow/PhotoMasks/AIModels。若路径改变可设 C1_MODELS 指向 AIModels。模型清单、通道含义与研究局限见 [模型说明](references/models.md)。不在技能中分发模型。
+可独立处理任何来源的同构图 sRGB 预览。使用 C++ 原生命令。默认读取 ~/Desktop/Work/PhotoWorkflow/PhotoMasks/AIModels。若路径改变可设 C1_MODELS 指向 AIModels。模型清单、通道含义与研究局限见 [模型说明](references/models.md)。不在技能中分发模型。
 
 按功能使用用户有权使用的本地权重，不自动下载、不替换哈希。可用 photomasks verify 查看 available、missing、invalid，无需先通过 verify --all。pack 和导入不需要模型。mask 混合请求或 face --parse 返回 2 时，检查 masks.json 或 report.json 的 unavailable，告知缺少的功能及文件，只对实际生成并检查过的选区继续操作。返回 1 时先核对报错，不导入失败结果。
 
 ```sh
-S="$HOME/.codex/skills/photo-masks"
-P="$S/scripts"
 photomasks mask "$PREVIEW" "$OUT" skin hair clothes subject background
 ```
 
@@ -47,8 +45,8 @@ photomasks rank "$PREVIEW" "$OUT/rank" --compare "$A" "$B"
 
 ## 导入 PhotoCraft
 
-1. 先检查当前窗口和连接。用 `python "$P/pc.py" session_list '{}'` 查看返回文本中的 session.documents 和 active，再用 doc_inspect 确认目标路径、宽高、现有选择、图层及 revision。pc.py 通过 photocraft-cli mcp --bridge 连接可见窗口，PC_PORT 默认 17984，PC_TOKEN 为令牌文件路径。已连接时不再开窗。若无连接见 [连接说明](references/bridge.md)。
-2. 仅在确认的目标文档上工作，使用绝对路径。要新开样片时运行 `python "$P/pc.py" doc_open '{"path":"portrait.jpg"}'`，文件应位于窗口的读目录。已有选区、活动路径、快速蒙版或未解决的编辑冲突先处理，保留用户未保存的工作。
+1. 先检查当前窗口和连接。调用 MCP 的 session_list 查看返回文本中的 session.documents 和 active，再用 doc_inspect 确认目标路径、宽高、现有选择、图层及 revision。通过 photocraft-cli mcp --bridge 连接可见窗口，PC_PORT 默认 17984，PC_TOKEN 为令牌文件路径。已连接时不再开窗。若无连接见 [连接说明](references/bridge.md)。
+2. 仅在确认的目标文档上工作，使用绝对路径。要新开样片时用 MCP 的 doc_open 打开绝对路径，文件应位于窗口的读目录。已有选区、活动路径、快速蒙版或未解决的编辑冲突先处理，保留用户未保存的工作。
 3. 逐个导入，每次使用最新 revision。示例
 ```sh
 photomasks import-pc "$TARGET" "$REV" "$OUT" skin

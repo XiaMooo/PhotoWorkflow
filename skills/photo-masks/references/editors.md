@@ -10,7 +10,7 @@ TARGET 是用于分割的同一个 sRGB 文件的绝对路径，OUT 为 photomas
 photomasks import-pc "$TARGET" "$REV" "$OUT" face skin body hair clothes person subject background
 ```
 
-逐层载入 PNG 透明度，保留软边。每添加一个曝光调整层，检查选择边界、图层蒙版和新 revision。中断后从已核实的进度继续。另存新项目后用 photocraft-cli info 查验。目标与预览来自不同文件时，必须先核对几何，再用单层 add_mask.py。
+逐层载入 PNG 透明度，保留软边。每添加一个曝光调整层，检查选择边界、图层蒙版和新 revision。中断后从已核实的进度继续。另存新项目后用 photocraft-cli info 查验。目标与预览来自不同文件时，必须先核对几何，再用 `photomasks import-alpha "$TARGET" "$REV" "$ALPHA" "$LABEL"` 导入单张已对齐的 RGBA PNG。
 
 ## LightCraft
 

@@ -3,8 +3,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 t=$(mktemp -d "$PWD/.native/smoke.XXXXXX")
 echo "$t"
-p=.native/stage/photomasks/photomasks
-r=.native/stage/rawclassic/rawclassic
+p=$HOME/.local/bin/photomasks
+r=$HOME/.local/bin/rawclassic
 f=PhotoMasks/fixtures/neutral.jpg
 raw=RawClassic/samples/DSC00593.ARW
 reject() { if "$@"; then
@@ -36,23 +36,22 @@ reject $p mask $f "$t/wrong" skin --size 100 100
 reject $p pack $f "$t/duplicate" "$t/face" "$t/face"
 reject $r "$raw" cc --dr 100 --ev nan -o "$t/bad"
 reject $r "$raw" cc --dr 100 -o "$t"
-PhotoMasks/.venv/bin/python native/test-bridge.py "$p" "$t/pack"
 $r "$raw" nc --dr 100 --ev 0.67 -o "$t/nc"
 $r "$raw" cc --dr 200 --no-lens -o "$t/cc"
-RawClassic/.models/bin/python - "$t" <<'PY'
-import sys,hashlib,json,tifffile,numpy as np
-from pathlib import Path
-t=Path(sys.argv[1])
-for k,stage in [('nc','lightcraft'),('cc','off')]:
-    handoff=json.loads((t/k/f'RawClassic-{k}/handoff.json').read_text())
-    assert handoff['dr']==(100 if k=='nc' else 200)
-    f=next((t/k/'masters').glob('*.tif'))
-    with f.open('rb') as stream:
-        assert json.loads((t/k/(f.name+'.lens.json')).read_text())==dict(stage=stage,sha256=hashlib.file_digest(stream,'sha256').hexdigest())
-    img=tifffile.imread(f)
-    assert img.dtype==np.uint16 and img.shape==(4688,7028,3)
-    if k=='nc':
-        ref=next(Path('PhotoMasks/experiments/backend-v3/rawtest/masters').glob('*.tif'))
-        assert np.array_equal(img,tifffile.imread(ref))
-print('PASS masters, pixels, lens stages')
-PY
+for k in nc cc; do
+  if [[ $k == nc ]]; then dr=100; lens=lightcraft; else dr=200; lens=off; fi
+  jq -e --argjson dr "$dr" '.dr == $dr' "$t/$k/RawClassic-$k/handoff.json"
+  for master in "$t/$k"/masters/*.tif; do
+    "$HOME/.local/bin/photo-handoff" check "$master" | jq -e '.metadata.ImageSize == "7028x4688" and (.review|length)==0'
+    hash=$(sha256sum "$master" | cut -d' ' -f1)
+    jq -e --arg stage "$lens" --arg hash "$hash" '.stage==$stage and .sha256==$hash' "$t/$k/${master##*/}.lens.json"
+    if [[ $k == nc ]]; then
+      ref=(PhotoMasks/experiments/backend-v3/rawtest/masters/*.tif)
+      pixels() { magick "$1" -depth 16 rgb:- | sha256sum; }
+      expected=$(pixels "${ref[0]}")
+      actual=$(pixels "$master")
+      test "$actual" = "$expected"
+    fi
+  done
+done
+echo "PASS masters, pixels, lens stages"
