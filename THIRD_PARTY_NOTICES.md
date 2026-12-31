@@ -10,7 +10,7 @@
 
 本仓库提供 [RAW 显影](RawClassic/precurve/study.cpp)、[S4 预曲线](RawClassic/stages/s4.hpp)、[表加载](RawClassic/stages/decoded.hpp)和[插值算法](RawClassic/stages/stage16.hpp)。用于本机测试的 Capture One CC / NC 原始配置、解码后的三维色表、曲线数据与对应数据清单均不随 Git、Git LFS 或 CI 构建包分发。它们与 SpektraLab 的印放 LUT 分属不同来源。
 
-要执行当前 DR100 路线，需要自行提供有权使用的兼容数据，放在 `RawClassic/stages/decoded/`。清单文件名为 `manifest.json`，每种风格需要 ST1、ST2_D100 和 ST3_D100 三张表。格式及命名见加载器。缺少这些文件时仍能编译，无法完成 CC / NC 渲染。此处没有授予第三方数据的提取、使用或再分发权。
+要执行 RawClassic 渲染，需要自行提供有权使用的兼容数据，放在 `RawClassic/stages/decoded/`。清单文件名为 `manifest.json`，每种风格共用一张 ST1，另需选定档位的 ST2_D{DR} 和 ST3_D{DR}。DR 取 100、200 或 400。格式及命名见加载器。缺少这些文件时仍能编译，无法完成 CC / NC 渲染。此处没有授予第三方数据的提取、使用或再分发权。
 
 ## PhotoMasks
 

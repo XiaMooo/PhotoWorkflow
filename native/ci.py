@@ -52,9 +52,39 @@ with tempfile.TemporaryDirectory() as tmp:
     (d / "masks.json").write_text(json.dumps(report))
     assert subprocess.run([pm, "pack", photo, d / "bad", d]).returncode != 0
     assert not (d / "bad").exists()
+    for opts in (
+        [],
+        ["--dr"],
+        ["--dr", "auto"],
+        ["--dr=50"],
+        ["--dr=200", "--dr", "400"],
+        ["--dr="],
+    ):
+        result = subprocess.run(
+            [raw, photo, "nc", "-o", d / "invalid", *opts],
+            capture_output=True,
+            text=True,
+        )
+        assert (
+            result.returncode
+            and "--dr" in result.stderr
+            and not (d / "invalid").exists()
+        )
+    for value in ("100", "200", "400"):
+        # Check option parsing before filesystem access without private RAW data.
+        result = subprocess.run(
+            [raw, d / "absent.ARW", "cc", "-o", d / "invalid", "--dr", value],
+            capture_output=True,
+            text=True,
+        )
+        assert (
+            result.returncode
+            and "absent.ARW" in result.stderr
+            and not (d / "invalid").exists()
+        )
     assert (
         subprocess.run(
-            [raw, photo, "nc", "-o", d / "invalid", "--ev", "nan"]
+            [raw, photo, "nc", "-o", d / "invalid", "--dr", "100", "--ev", "nan"]
         ).returncode
         != 0
     )

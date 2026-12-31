@@ -1,15 +1,26 @@
 #include "common.hpp"
 int main(int argc, char **argv) try {
   Args a;
+  string dr;
   fs::path job;
   string ev = "0", stage = "lightcraft";
   for (int i = 1; i < argc; i++) {
     string x = argv[i];
     if (x == "--help" || x == "-h") {
-      cout << "rawclassic RAW cc|nc -o NEW_JOB [--ev -10..10] [--no-lens]\n";
+      cout << "rawclassic RAW cc|nc --dr 100|200|400 -o NEW_JOB [--ev -10..10] "
+              "[--no-lens]\n"
+              "  --dr is required. It selects the tables without changing --ev "
+              "(default 0).\n";
       return 0;
     }
-    if (x == "--no-lens")
+    if (x == "--dr" || x.starts_with("--dr=")) {
+      check(dr.empty(), "Specify --dr only once");
+      check(x != "--dr" || i + 1 < argc,
+            "Missing --dr value (100, 200 or 400)");
+      dr = x == "--dr" ? argv[++i] : x.substr(5);
+      check(dr == "100" || dr == "200" || dr == "400",
+            "Expected --dr 100, 200 or 400");
+    } else if (x == "--no-lens")
       stage = "off";
     else if ((x == "-o" || x == "--output") && i + 1 < argc)
       job = argv[++i];
@@ -22,6 +33,7 @@ int main(int argc, char **argv) try {
     else
       a.push_back(x);
   }
+  check(!dr.empty(), "Required: --dr 100, 200 or 400");
   check(a.size() == 2 && (a[1] == "nc" || a[1] == "cc") && !job.empty() &&
             abs(number(ev)) <= 10,
         "Run rawclassic --help");
@@ -39,7 +51,7 @@ int main(int argc, char **argv) try {
   fresh(master.parent_path());
   fs::copy_file(raw, target);
   fs::current_path(homeDir);
-  cerr << run({homeDir / "study", target, dir, ev, style});
+  cerr << run({homeDir / "study", target, dir, ev, style, dr});
   Args tags = {
       "-EXIF:Make",         "-EXIF:Model",       "-EXIF:LensModel",
       "-EXIF:LensMake",     "-EXIF:FocalLength", "-EXIF:FNumber",
@@ -59,13 +71,15 @@ int main(int argc, char **argv) try {
     check(src.value(k, J()) == m.value(k, J()), k);
   saveJson(dir / "handoff.json", {{"raw", target},
                                   {"style", style},
+                                  {"dr", stoi(dr)},
                                   {"ev", number(ev)},
                                   {"lensCorrection", false},
                                   {"metadata", m}});
   saveJson(job / (master.filename().string() + ".lens.json"),
            {{"stage", stage}, {"sha256", sha(master)}});
-  cout << J{{"job", job},     {"source", raw},    {"master", master},
-            {"style", style}, {"ev", number(ev)}, {"lens_stage", stage}}
+  cout << J{{"job", job},         {"source", raw},  {"master", master},
+            {"style", style},     {"dr", stoi(dr)}, {"ev", number(ev)},
+            {"lens_stage", stage}}
        << endl;
 } catch (exception &e) {
   cerr << e.what() << endl;

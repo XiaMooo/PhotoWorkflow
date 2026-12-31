@@ -31,11 +31,14 @@ Arch Linux x86_64 系统依赖包括 gcc、pkgconf、libraw、lcms2、libtiff、
 
 ## 本机终端
 
+**RawClassic 的 CC 和 NC 都必须显式指定一次 `--dr 100`、`--dr 200` 或 `--dr 400`。** 没有默认档，不支持 `auto`。要复现旧版结果，请在旧命令中加 `--dr 100`。DR 选择同一风格的 ST2 曲线和 ST3 色表，ST1 不随 DR 改变。`--ev` 独立控制 S4 之前的线性增益，省略时为 0。切换 DR 不会自动扣减曝光，也不能恢复拍摄时已截断的高光。可从标准输出 JSON 和任务内的 `RawClassic-cc/handoff.json` 或 `RawClassic-nc/handoff.json` 核对 `dr`、`ev`。
+
 两个可执行入口安装于 ~/.local/bin，直接调用，无需激活 Python 环境。输入和输出路径可用绝对或相对路径，输出用新目录。显影示例保留原片副本及交接记录，源文件不变。
 
 ```sh
-rawclassic DSC00593.ARW nc --ev 0.67 -o ./job-nc
-rawclassic DSC00593.ARW cc -o ./job-cc
+rawclassic DSC00593.ARW nc --dr 200 --ev 0 -o ./job-nc-200
+rawclassic DSC00593.ARW nc --dr 100 --ev 0.67 -o ./job-nc-100
+rawclassic DSC00593.ARW cc --dr 400 -o ./job-cc
 photomasks verify
 photomasks mask preview.jpg ./parts skin hair subject --feather 1.25
 photomasks mask preview.jpg ./parts-dnn skin subject --backend opencv

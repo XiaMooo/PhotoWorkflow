@@ -3,7 +3,12 @@
 #undef main
 #include "../stages/s4.hpp"
 int main(int argc, char **argv) try {
-  require(argc == 4 || (argc == 5 && (string(argv[4]) == "nc" || string(argv[4]) == "cc")), "study INPUT.ARW NEW_OUT EV [nc|cc] (run in RawClassic)");
+  require(argc == 5 || (argc == 6 &&
+                        (string(argv[4]) == "nc" || string(argv[4]) == "cc")),
+          "study INPUT.ARW NEW_OUT EV [nc|cc] DR (run in RawClassic)");
+  const string dr = argv[argc - 1];
+  require(dr == "100" || dr == "200" || dr == "400",
+          "DR must be 100, 200 or 400");
   float gain = exp2f(number(argv[3], -10, 10));
   filesystem::path dir = argv[2];
   require(!filesystem::exists(dir), "use a new output directory");
@@ -36,11 +41,13 @@ int main(int argc, char **argv) try {
   vector<uint16_t> data(n * 3);
   rc16::Precurve pre;
   for (bool nc : {true, false}) {
-    if (argc == 5 && nc != (string(argv[4]) == "nc")) continue;
-    rc16::Decoded tables("stages/decoded", nc, "100");
+    if (argc == 6 && nc != (string(argv[4]) == "nc"))
+      continue;
+    rc16::Decoded tables("stages/decoded", nc, dr);
     auto pipe = tables.view();
     for (bool enabled : {false, true}) {
-      if (argc == 5 && !enabled) continue;
+      if (argc == 6 && !enabled)
+        continue;
 #pragma omp parallel for
       for (long i = 0; i < n; i++) {
         rc16::P x;
@@ -53,7 +60,7 @@ int main(int argc, char **argv) try {
       }
       string name = string(nc ? "nc" : "cc") + (enabled ? "-s4" : "-bypass");
       save((dir / (name + ".tif")).string(), w, h, data);
-      cout << name << " " << w << "x" << h << endl;
+      cout << name << " DR" << dr << " " << w << "x" << h << endl;
     }
   }
   auto srgb = cmsCreate_sRGBProfile();

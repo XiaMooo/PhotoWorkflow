@@ -9,7 +9,7 @@ description: 单独用 SpektraLab 显影、胶卷印放、颗粒控制或 RawCla
 
 ## RawClassic
 
-使用本机 C++ 原生命令，从任意目录运行 rawclassic "$RAW" nc --ev 0 -o "$NEW_JOB"，可改 cc。命令自建任务目录与副本，输出母版和校正记录。已有任务保留原状，给新版本另建目录。用户明确关闭镜头校正才加 --no-lens。EV 根据样片决定。使用 S4 和 DR100，Sony 响应未经富士机身标定。无自动蒙版、无镜头校正。核对输出 EXIF，交接时标明由 LightCraft 默认校正一次。纯 gamma 1.8 的 ProPhoto 原色 ICC 与标准 ROMM 有区别，交接时说明。
+使用本机 C++ 原生命令，从任意目录运行 `rawclassic "$RAW" nc --dr 200 --ev 0 -o "$NEW_JOB"`，可改 cc。命令自建任务目录与副本，输出母版和校正记录。已有任务保留原状，给新版本另建目录。用户明确关闭镜头校正才加 --no-lens。每次必须明确选定一个 DR 档位（100、200、400），不支持 auto。示例 200 只用于说明。用户未指定且未委托选档时先询问。复现旧版用 100。EV 独立设定，默认 0，不随 DR 自动增减。核实输出 JSON 及 handoff.json 的 dr、ev。使用 S4，Sony 响应未经富士机身标定。无自动蒙版、无镜头校正。核对输出 EXIF，交接时标明由 LightCraft 默认校正一次。纯 gamma 1.8 的 ProPhoto 原色 ICC 与标准 ROMM 有区别，交接时说明。
 
 ## SpektraLab 做正常显影
 

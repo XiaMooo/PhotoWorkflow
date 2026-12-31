@@ -24,16 +24,18 @@ $p calibrate "$t/calibrate" $f RawClassic/sunlight/{10,22}/neutral.jpg
 reject $p mask $f "$t/basic" skin
 reject $p mask $f "$t/wrong" skin --size 100 100
 reject $p pack $f "$t/duplicate" "$t/face" "$t/face"
-reject $r "$raw" cc --ev nan -o "$t/bad"
-reject $r "$raw" cc -o "$t"
+reject $r "$raw" cc --dr 100 --ev nan -o "$t/bad"
+reject $r "$raw" cc --dr 100 -o "$t"
 PhotoMasks/.venv/bin/python native/test-bridge.py "$p" "$t/pack"
-$r "$raw" nc --ev 0.67 -o "$t/nc"
-$r "$raw" cc --no-lens -o "$t/cc"
+$r "$raw" nc --dr 100 --ev 0.67 -o "$t/nc"
+$r "$raw" cc --dr 200 --no-lens -o "$t/cc"
 RawClassic/.models/bin/python - "$t" <<'PY'
 import sys,hashlib,json,tifffile,numpy as np
 from pathlib import Path
 t=Path(sys.argv[1])
 for k,stage in [('nc','lightcraft'),('cc','off')]:
+    handoff=json.loads((t/k/f'RawClassic-{k}/handoff.json').read_text())
+    assert handoff['dr']==(100 if k=='nc' else 200)
     f=next((t/k/'masters').glob('*.tif'))
     with f.open('rb') as stream:
         assert json.loads((t/k/(f.name+'.lens.json')).read_text())==dict(stage=stage,sha256=hashlib.file_digest(stream,'sha256').hexdigest())

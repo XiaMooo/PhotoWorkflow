@@ -9,9 +9,13 @@ import sys
 p = argparse.ArgumentParser()
 p.add_argument("source", type=Path)
 p.add_argument("style", choices=["nc", "cc"])
+p.add_argument("--dr", required=True, choices=["100", "200", "400"], action="append")
 p.add_argument("--ev", type=float, default=0)
 p.add_argument("--no-lens", action="store_true")
 a = p.parse_args()
+if len(a.dr) != 1:
+    p.error("Specify --dr only once")
+dr = a.dr[0]
 r = a.source.resolve(strict=True)
 d = r.parent.parent
 if r.parent.name != "source":
@@ -22,7 +26,7 @@ if dest.exists():
     raise FileExistsError(dest)
 out = d / ("RawClassic-" + a.style)
 subprocess.run(
-    ["precurve/study", r, out, str(a.ev), a.style],
+    ["precurve/study", r, out, str(a.ev), a.style, dr],
     cwd=Path(sys._MEIPASS)
     if getattr(sys, "frozen", False)
     else Path(__file__).resolve().parents[1],
@@ -63,7 +67,14 @@ for k in ["Make", "Model", "LensModel", "FocalLength", "FNumber"]:
         raise ValueError(k)
 (out / "handoff.json").write_text(
     json.dumps(
-        dict(raw=str(r), style=a.style, ev=a.ev, lensCorrection=False, metadata=m),
+        dict(
+            raw=str(r),
+            style=a.style,
+            dr=int(dr),
+            ev=a.ev,
+            lensCorrection=False,
+            metadata=m,
+        ),
         indent=2,
     )
 )
